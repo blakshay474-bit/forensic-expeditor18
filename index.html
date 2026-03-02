@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forensic Expeditor — Case Analysis Platform</title>
+<meta name="description" content="Forensic Expeditor: Advanced forensic science case analysis and evidence management platform.">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Share+Tech+Mono&family=Crimson+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0a0a0c;--surface:#111118;--surface2:#1a1a24;--amber:#C8A84B;--red:#E05C3A;--green:#3AFF9E;--text:#e0ddd5;--text2:#8a8780;--mono:'Share Tech Mono',monospace;--head:'Bebas Neue',sans-serif;--desc:'Crimson Pro',serif}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--mono);cursor:crosshair;overflow-x:hidden;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.5}
+/* Scanner Line */
+.scanner-line{position:fixed;top:0;left:0;width:100%;height:2px;background:linear-gradient(90deg,transparent,var(--amber),transparent);z-index:9998;animation:scanDown 6s linear infinite;pointer-events:none;opacity:.4;box-shadow:0 0 15px var(--amber)}
+@keyframes scanDown{0%{top:-2px}100%{top:100vh}}
+/* Cursor Trail */
+.cursor-dot{position:fixed;width:8px;height:8px;background:var(--amber);border-radius:50;pointer-events:none;z-index:9997;transition:opacity .4s;box-shadow:0 0 10px var(--amber),0 0 20px var(--amber);border-radius:50%}
+/* Scrollbar */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--amber);border-radius:3px}
+/* Floating Particles */
+.particle{position:fixed;font-family:var(--mono);font-size:10px;color:var(--amber);opacity:0;pointer-events:none;z-index:1;text-transform:uppercase;letter-spacing:2px;animation:floatUp 10s linear infinite;white-space:nowrap}
+@keyframes floatUp{0%{transform:translateY(100vh) rotate(0deg);opacity:0}10%{opacity:.25}90%{opacity:.2}100%{transform:translateY(-100px) rotate(5deg);opacity:0}}
+/* Evidence Tags */
+.drift-tag{position:fixed;font-family:var(--mono);font-size:9px;padding:3px 10px;border:1px solid var(--amber);color:var(--amber);opacity:.15;pointer-events:none;z-index:1;letter-spacing:1px;animation:drift 20s ease-in-out infinite alternate}
+@keyframes drift{0%{transform:translate(0,0) rotate(-2deg)}25%{transform:translate(15px,-20px) rotate(1deg)}50%{transform:translate(-10px,15px) rotate(-1deg)}75%{transform:translate(20px,10px) rotate(2deg)}100%{transform:translate(-15px,-15px) rotate(-2deg)}}
+/* Levitate */
+@keyframes levitate{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.levitate{animation:levitate 4s ease-in-out infinite}
+a{color:var(--amber);text-decoration:none;transition:color .3s}
+a:hover{color:#e8c86b}
+/* HEADER */
+header{position:fixed;top:0;width:100%;z-index:100;background:rgba(10,10,12,.85);backdrop-filter:blur(12px);border-bottom:1px solid rgba(200,168,75,.15);padding:0 30px;display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{font-family:var(--head);font-size:28px;letter-spacing:4px;color:var(--amber);display:flex;align-items:center;gap:10px}
+.logo-icon{width:32px;height:32px;border:2px solid var(--amber);display:flex;align-items:center;justify-content:center;font-size:14px;transform:rotate(45deg)}
+.logo-icon span{transform:rotate(-45deg)}
+nav{display:flex;gap:25px;align-items:center}
+nav a{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--text2)}
+nav a:hover{color:var(--amber)}
+.header-meta{display:flex;align-items:center;gap:20px;font-size:11px;color:var(--text2)}
+.status-dot{width:8px;height:8px;background:var(--green);border-radius:50%;animation:pulse 2s ease-in-out infinite;box-shadow:0 0 8px var(--green)}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+.clock{font-family:var(--mono);letter-spacing:1px}
+/* HERO */
+.hero{padding:140px 40px 60px;max-width:1300px;margin:0 auto;display:grid;grid-template-columns:1.2fr 1fr;gap:50px;align-items:center;min-height:90vh}
+.hero h1{font-family:var(--head);font-size:clamp(48px,7vw,90px);letter-spacing:6px;line-height:1;color:var(--text);margin-bottom:20px}
+.hero h1 em{color:var(--amber);font-style:normal}
+.hero-desc{font-family:var(--desc);font-size:18px;color:var(--text2);line-height:1.7;margin-bottom:30px}
+.cta-group{display:flex;gap:15px;flex-wrap:wrap}
+.btn{padding:12px 28px;font-family:var(--mono);font-size:12px;letter-spacing:2px;text-transform:uppercase;border:1px solid var(--amber);color:var(--amber);background:transparent;cursor:pointer;transition:all .3s;position:relative;overflow:hidden}
+.btn:hover{background:var(--amber);color:var(--bg);box-shadow:0 0 25px rgba(200,168,75,.3)}
+.btn-primary{background:var(--amber);color:var(--bg)}
+.btn-primary:hover{background:#e8c86b;box-shadow:0 0 30px rgba(200,168,75,.4)}
+/* Stats */
+.stats-panel{background:var(--surface);border:1px solid rgba(200,168,75,.12);padding:30px;position:relative}
+.stats-panel::before{content:'SYSTEM ANALYTICS';position:absolute;top:-10px;left:15px;background:var(--bg);padding:0 10px;font-size:10px;color:var(--amber);letter-spacing:3px}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.stat-item{text-align:center}
+.stat-num{font-family:var(--head);font-size:36px;color:var(--amber);letter-spacing:2px}
+.stat-label{font-size:10px;color:var(--text2);letter-spacing:2px;text-transform:uppercase;margin-top:4px}
+.live-feed{margin-top:25px;border-top:1px solid rgba(200,168,75,.1);padding-top:15px}
+.live-feed h4{font-size:10px;color:var(--green);letter-spacing:2px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.live-feed h4::before{content:'';width:6px;height:6px;background:var(--green);border-radius:50%;animation:pulse 1.5s infinite}
+.feed-item{font-size:11px;color:var(--text2);padding:5px 0;border-bottom:1px solid rgba(255,255,255,.03);opacity:0;animation:feedIn .5s forwards}
+@keyframes feedIn{to{opacity:1}}
+/* SEARCH */
+.search-section{max-width:1300px;margin:0 auto;padding:20px 40px 40px}
+.search-wrap{position:relative}
+.search-wrap input{width:100%;padding:16px 20px 16px 50px;background:var(--surface);border:1px solid rgba(200,168,75,.15);color:var(--text);font-family:var(--mono);font-size:13px;letter-spacing:1px;outline:none;transition:border-color .3s}
+.search-wrap input:focus{border-color:var(--amber);box-shadow:0 0 20px rgba(200,168,75,.1)}
+.search-wrap::before{content:'⌕';position:absolute;left:18px;top:50%;transform:translateY(-50%);color:var(--amber);font-size:20px}
+/* CASES GRID */
+.cases-section{max-width:1300px;margin:0 auto;padding:20px 40px 60px}
+.section-title{font-family:var(--head);font-size:36px;letter-spacing:6px;color:var(--text);margin-bottom:30px;display:flex;align-items:center;gap:15px}
+.section-title::before{content:'';width:30px;height:2px;background:var(--amber)}
+.cases-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:25px}
+.case-card{background:var(--surface);border:1px solid rgba(200,168,75,.08);padding:25px;cursor:pointer;transition:all .4s cubic-bezier(.175,.885,.32,1.275);position:relative;overflow:hidden}
+.case-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--amber)}
+.case-card:hover{transform:translateY(-15px);box-shadow:0 20px 50px rgba(200,168,75,.12);border-color:rgba(200,168,75,.25)}
+.case-card.levitate:hover{animation:none;transform:translateY(-20px)}
+.case-id{font-size:10px;color:var(--amber);letter-spacing:3px;margin-bottom:8px}
+.case-title{font-family:var(--head);font-size:24px;letter-spacing:3px;margin-bottom:10px}
+.case-desc{font-family:var(--desc);font-size:14px;color:var(--text2);line-height:1.6;margin-bottom:15px}
+.evidence-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:15px}
+.evidence-tags span{font-size:9px;padding:3px 8px;border:1px solid rgba(200,168,75,.2);color:var(--amber);letter-spacing:1px}
+.case-meta{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--text2)}
+.case-status{padding:3px 10px;font-size:9px;letter-spacing:2px;font-weight:bold}
+.status-open{background:rgba(224,92,58,.15);color:var(--red);border:1px solid rgba(224,92,58,.3)}
+.status-solved{background:rgba(58,255,158,.1);color:var(--green);border:1px solid rgba(58,255,158,.2)}
+.status-cold{background:rgba(100,100,140,.15);color:#8888bb;border:1px solid rgba(100,100,140,.3)}
+/* TOOLS */
+.tools-section{max-width:1300px;margin:0 auto;padding:20px 40px 80px}
+.tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:25px}
+.tool-card{background:var(--surface);border:1px solid rgba(200,168,75,.08);padding:30px;transition:all .4s cubic-bezier(.175,.885,.32,1.275);text-align:center}
+.tool-card:hover{transform:translateY(-12px);border-color:rgba(200,168,75,.2);box-shadow:0 15px 40px rgba(200,168,75,.08)}
+.tool-icon{font-size:40px;margin-bottom:15px;display:block}
+.tool-card h3{font-family:var(--head);font-size:22px;letter-spacing:3px;margin-bottom:10px;color:var(--amber)}
+.tool-card p{font-family:var(--desc);font-size:14px;color:var(--text2);line-height:1.6}
+.tool-stat{margin-top:15px;font-size:11px;color:var(--green);letter-spacing:1px}
+/* FOOTER */
+footer{background:var(--surface);border-top:1px solid rgba(200,168,75,.1);padding:25px 40px;text-align:center;font-size:10px;color:var(--text2);letter-spacing:2px}
+footer span{color:var(--amber)}
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(8px);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.active{display:flex}
+.modal{background:var(--surface);border:1px solid rgba(200,168,75,.15);max-width:750px;width:100%;max-height:85vh;overflow-y:auto;padding:35px;position:relative;animation:modalIn .3s}
+@keyframes modalIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.modal-close{position:absolute;top:15px;right:20px;background:none;border:none;color:var(--text2);font-size:24px;cursor:pointer;font-family:var(--mono)}
+.modal-close:hover{color:var(--amber)}
+.modal .case-id{margin-bottom:10px}
+.modal h2{font-family:var(--head);font-size:32px;letter-spacing:4px;margin-bottom:15px}
+.modal-desc{font-family:var(--desc);font-size:16px;color:var(--text2);line-height:1.7;margin-bottom:25px}
+.evidence-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:25px}
+.evidence-item{background:var(--surface2);border:1px solid rgba(200,168,75,.1);padding:12px;text-align:center;font-size:11px;letter-spacing:1px;color:var(--amber)}
+.timeline{border-left:2px solid rgba(200,168,75,.2);padding-left:20px}
+.timeline-item{margin-bottom:18px;position:relative}
+.timeline-item::before{content:'';position:absolute;left:-25px;top:4px;width:10px;height:10px;border:2px solid var(--amber);background:var(--bg);border-radius:50%}
+.timeline-date{font-size:10px;color:var(--amber);letter-spacing:2px}
+.timeline-text{font-family:var(--desc);font-size:14px;color:var(--text2);margin-top:3px}
+/* Responsive */
+@media(max-width:900px){
+.hero{grid-template-columns:1fr;padding-top:100px}
+nav{display:none}
+.cases-grid,.tools-grid{grid-template-columns:1fr}
+.stats-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:500px){
+header{padding:0 15px}
+.logo{font-size:20px;letter-spacing:2px}
+.hero,.search-section,.cases-section,.tools-section{padding-left:15px;padding-right:15px}
+}
+</style>
+</head>
+<body>
+<div class="scanner-line"></div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo"><div class="logo-icon"><span>FX</span></div> FORENSIC EXPEDITOR</div>
+  <nav>
+    <a href="#cases">Cases</a>
+    <a href="#tools">Lab Tools</a>
+    <a href="#stats">Analytics</a>
+  </nav>
+  <div class="header-meta">
+    <span class="clock" id="clock">00:00:00 UTC</span>
+    <div style="display:flex;align-items:center;gap:6px"><div class="status-dot"></div><span>ONLINE</span></div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div>
+    <h1>DECODE THE<br><em>EVIDENCE</em></h1>
+    <p class="hero-desc">Advanced forensic case analysis platform — powering criminal investigations with precision DNA profiling, digital trace evidence analysis, and multi-jurisdictional case management.</p>
+    <div class="cta-group">
+      <button class="btn btn-primary" onclick="document.getElementById('cases').scrollIntoView({behavior:'smooth'})">BROWSE CASES</button>
+      <button class="btn" onclick="document.getElementById('tools').scrollIntoView({behavior:'smooth'})">LAB TOOLS</button>
+    </div>
+  </div>
+  <div class="stats-panel levitate" id="stats" style="animation-delay:0.5s">
+    <div class="stats-grid">
+      <div class="stat-item"><div class="stat-num" data-target="14829">0</div><div class="stat-label">Total Cases</div></div>
+      <div class="stat-item"><div class="stat-num" data-target="11204">0</div><div class="stat-label">Solved</div></div>
+      <div class="stat-item"><div class="stat-num" data-target="8391">0</div><div class="stat-label">DNA Profiles</div></div>
+      <div class="stat-item"><div class="stat-num" data-target="22750">0</div><div class="stat-label">Reports</div></div>
+    </div>
+    <div class="live-feed">
+      <h4>LIVE CASE FEED</h4>
+      <div id="feed-container"></div>
+    </div>
+  </div>
+</section>
+
+<!-- SEARCH -->
+<section class="search-section">
+  <div class="search-wrap">
+    <input type="text" id="searchInput" placeholder="Search cases by keyword, ID, or evidence type..." autocomplete="off">
+  </div>
+</section>
+
+<!-- CASES -->
+<section class="cases-section" id="cases">
+  <h2 class="section-title">ACTIVE CASES</h2>
+  <div class="cases-grid" id="casesGrid"></div>
+</section>
+
+<!-- TOOLS -->
+<section class="tools-section" id="tools">
+  <h2 class="section-title">FORENSIC MODULES</h2>
+  <div class="tools-grid" id="toolsGrid"></div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>⬡ CLASSIFIED — <span>FORENSIC EXPEDITOR</span> v3.7.2 BUILD 20260302 — AUTHORIZED PERSONNEL ONLY ⬡</p>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<script>
+/* ===== DATA ===== */
+const cases = [
+  { id:'FX-2026-0471', title:'HOMICIDE — DNA MATCH', status:'OPEN', statusClass:'status-open', detective:'Det. Sarah Vance', tags:['DNA','Blood Spatter','CODIS Match','Fiber Analysis'], desc:'Victim found in residential area. DNA recovered from scene matches profile in CODIS database. Blood spatter pattern indicates blunt force trauma. Multiple fiber samples collected from suspect vehicle.', evidence:['DNA Sample A-12','Fiber Sample B-7','Blood Pattern C-3','Fingerprint D-9','Witness Statement E-1','Phone Records F-4'], timeline:[{date:'2026-01-15',text:'Body discovered at 0622 hrs'},{date:'2026-01-15',text:'Crime scene secured, evidence collection initiated'},{date:'2026-01-18',text:'DNA profile generated — CODIS hit confirmed'},{date:'2026-01-22',text:'Suspect vehicle identified via fiber match'},{date:'2026-02-03',text:'Arrest warrant issued'}] },
+  { id:'FX-2026-0455', title:'CYBER FRAUD NETWORK', status:'SOLVED', statusClass:'status-solved', detective:'Det. Mark Chen', tags:['Digital Forensics','IP Trace','Encryption','Blockchain'], desc:'International cyber fraud ring dismantled through advanced digital forensics. Encrypted communications decrypted revealing network of 14 operatives across 6 countries.', evidence:['Hard Drive Image','Encrypted Files','IP Logs','Blockchain Ledger','Email Headers','Chat Transcripts'], timeline:[{date:'2025-11-02',text:'Suspicious transactions flagged by financial AI'},{date:'2025-11-20',text:'Digital forensics team deployed'},{date:'2025-12-15',text:'Encryption broken — communications revealed'},{date:'2026-01-10',text:'All 14 suspects identified and located'},{date:'2026-02-01',text:'Case SOLVED — convictions secured'}] },
+  { id:'FX-2026-0438', title:'ARSON INVESTIGATION', status:'OPEN', statusClass:'status-open', detective:'Det. James Rivera', tags:['Accelerant','Gas Chromatography','Burn Pattern','Pour Pattern'], desc:'Commercial building destroyed by suspected arson. Gas chromatography confirms presence of petroleum-based accelerant. Distinctive pour patterns identified at three ignition points.', evidence:['Accelerant Sample','Burn Debris','Security Footage','Insurance Records','Gas Chromo Report','Witness Testimony'], timeline:[{date:'2026-02-10',text:'Fire reported at 0347 hrs — 3 alarm response'},{date:'2026-02-10',text:'Scene secured after extinguishment'},{date:'2026-02-12',text:'Accelerant identified via GC-MS analysis'},{date:'2026-02-18',text:'Three distinct pour patterns mapped'}] },
+  { id:'FX-2025-0399', title:'TOXICOLOGY — POISONING', status:'OPEN', statusClass:'status-open', detective:'Det. Olivia Park', tags:['Toxicology','Mass Spectrometry','Alkaloid','Autopsy'], desc:'Suspicious death under investigation. Post-mortem toxicology screen reveals presence of rare plant-derived alkaloid not consistent with any prescribed medications. Manner of death reclassified.', evidence:['Blood Toxicology','Tissue Samples','Stomach Contents','Prescription History','Plant Material','Kitchen Swabs'], timeline:[{date:'2025-12-20',text:'Death initially classified as natural causes'},{date:'2026-01-05',text:'Toxicology results flag unknown compound'},{date:'2026-01-12',text:'Alkaloid identified via mass spectrometry'},{date:'2026-01-25',text:'Manner of death reclassified to homicide'}] },
+  { id:'FX-2019-0112', title:'COLD CASE — UNIDENTIFIED', status:'COLD', statusClass:'status-cold', detective:'Det. Alan Cross', tags:['Cold Case','Facial Reconstruction','Isotope Analysis','Dental Records'], desc:'Unidentified remains recovered in 2019. Advanced isotope analysis and forensic facial reconstruction have generated new leads. Dental records comparison ongoing with national database.', evidence:['Skeletal Remains','Isotope Data','Facial Reconstruction','Dental Impressions','Soil Samples','Clothing Fragments'], timeline:[{date:'2019-06-14',text:'Remains discovered by hikers'},{date:'2019-07-01',text:'No match found in missing persons database'},{date:'2024-09-15',text:'Case reopened with new technology'},{date:'2025-11-30',text:'Facial reconstruction completed via AI'}] },
+  { id:'FX-2026-0462', title:'HIT & RUN — FATAL', status:'OPEN', statusClass:'status-open', detective:'Det. Rosa Gutierrez', tags:['Paint Transfer','Glass Fragment','Tire Impression','CCTV'], desc:'Fatal hit and run on Highway 7. Paint transfer analysis narrows vehicle to specific make/model. Glass fragment composition matched to aftermarket headlight. Tire impression cast preserved.', evidence:['Paint Chips','Glass Fragments','Tire Cast','CCTV Footage','Vehicle Database','Victim Clothing'], timeline:[{date:'2026-02-22',text:'Incident reported at 2215 hrs'},{date:'2026-02-22',text:'Evidence collected from scene'},{date:'2026-02-24',text:'Paint analysis — vehicle make identified'},{date:'2026-02-27',text:'CCTV footage under enhancement'}] }
+];
+
+const tools = [
+  { icon:'🧬', name:'DNA ANALYSIS', desc:'STR profiling, mitochondrial DNA sequencing, and CODIS database matching for biological evidence processing.', stat:'2,341 profiles processed this month' },
+  { icon:'🔬', name:'TRACE EVIDENCE', desc:'Microscopic fiber analysis, paint chip comparison, glass fragment matching, and soil composition profiling.', stat:'847 samples analyzed this month' },
+  { icon:'💻', name:'DIGITAL FORENSICS', desc:'Data recovery, encrypted device access, network traffic analysis, and blockchain transaction tracing.', stat:'156 devices processed this month' },
+  { icon:'☣️', name:'TOXICOLOGY', desc:'Mass spectrometry screening, blood alcohol quantification, drug metabolite identification, and poison detection.', stat:'1,105 screens completed this month' }
+];
+
+const PARTICLES = ['LUMINOL','PCR','CODIS','AFIS','GC-MS','BALLISTICS','SEROLOGY','ENTOMOLOGY','LATENT PRINT','STR PROFILE','RIGOR MORTIS','AUTOPSY','CHROMATOGRAPHY','SPECTROSCOPY','ELECTROPHORESIS'];
+const DRIFT_TAGS = ['EVIDENCE_TAG_001','CHAIN_OF_CUSTODY','EXHIBIT_A','SEALED_EVIDENCE','CLASSIFIED_MATERIAL','FORENSIC_REPORT','CASE_FILE','LAB_SPECIMEN'];
+
+/* ===== RENDER ===== */
+function renderCases(filter = '') {
+  const grid = document.getElementById('casesGrid');
+  const f = filter.toLowerCase();
+  const filtered = cases.filter(c => !f || c.title.toLowerCase().includes(f) || c.id.toLowerCase().includes(f) || c.tags.some(t => t.toLowerCase().includes(f)) || c.desc.toLowerCase().includes(f) || c.status.toLowerCase().includes(f));
+  grid.innerHTML = filtered.map((c, i) => `
+    <div class="case-card levitate" style="animation-delay:${i * 0.4}s" onclick="openModal(${cases.indexOf(c)})" data-idx="${cases.indexOf(c)}">
+      <div class="case-id">${c.id}</div>
+      <h3 class="case-title">${c.title}</h3>
+      <p class="case-desc">${c.desc.substring(0, 120)}...</p>
+      <div class="evidence-tags">${c.tags.map(t => `<span>${t}</span>`).join('')}</div>
+      <div class="case-meta"><span>▷ ${c.detective}</span><span class="case-status ${c.statusClass}">${c.status}</span></div>
+    </div>`).join('');
+}
+
+function renderTools() {
+  document.getElementById('toolsGrid').innerHTML = tools.map((t, i) => `
+    <div class="tool-card levitate" style="animation-delay:${i * 0.5 + 0.2}s">
+      <span class="tool-icon">${t.icon}</span>
+      <h3>${t.name}</h3>
+      <p>${t.desc}</p>
+      <div class="tool-stat">▲ ${t.stat}</div>
+    </div>`).join('');
+}
+
+/* ===== MODAL ===== */
+function openModal(idx) {
+  const c = cases[idx];
+  document.getElementById('modalContent').innerHTML = `
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="case-id">${c.id}</div>
+    <h2>${c.title}</h2>
+    <span class="case-status ${c.statusClass}" style="display:inline-block;margin-bottom:15px">${c.status}</span>
+    <p class="modal-desc">${c.desc}</p>
+    <h4 style="font-family:var(--head);letter-spacing:3px;margin-bottom:12px;color:var(--amber)">EVIDENCE INVENTORY</h4>
+    <div class="evidence-grid">${c.evidence.map(e => `<div class="evidence-item">${e}</div>`).join('')}</div>
+    <h4 style="font-family:var(--head);letter-spacing:3px;margin-bottom:12px;color:var(--amber)">CASE TIMELINE</h4>
+    <div class="timeline">${c.timeline.map(t => `<div class="timeline-item"><div class="timeline-date">${t.date}</div><div class="timeline-text">${t.text}</div></div>`).join('')}</div>
+    <div style="margin-top:20px;font-size:11px;color:var(--text2)">Lead Investigator: ${c.detective}</div>`;
+  document.getElementById('modalOverlay').classList.add('active');
+}
+
+function closeModal() { document.getElementById('modalOverlay').classList.remove('active'); }
+
+/* ===== CLOCK ===== */
+function updateClock() {
+  const d = new Date();
+  document.getElementById('clock').textContent = d.toUTCString().split(' ')[4] + ' UTC';
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+/* ===== STAT COUNTERS ===== */
+function animateCounters() {
+  document.querySelectorAll('.stat-num[data-target]').forEach(el => {
+    const target = +el.dataset.target;
+    const duration = 2000;
+    const start = performance.now();
+    function tick(now) {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = Math.floor(target * eased).toLocaleString();
+      if (progress < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  });
+}
+
+/* ===== LIVE FEED ===== */
+const feedMessages = [
+  'NEW: Evidence submitted — Case FX-2026-0471',
+  'UPDATE: DNA profile matched — CODIS Hit',
+  'ALERT: Toxicology results pending review',
+  'NEW: Witness statement recorded — FX-2026-0462',
+  'UPDATE: Digital forensics report filed',
+  'ALERT: Cold case reopened — FX-2019-0112',
+  'NEW: Accelerant sample logged — FX-2026-0438',
+  'UPDATE: Suspect vehicle narrowed to 3 models'
+];
+let feedIdx = 0;
+function addFeedItem() {
+  const container = document.getElementById('feed-container');
+  const div = document.createElement('div');
+  div.className = 'feed-item';
+  div.textContent = '› ' + feedMessages[feedIdx % feedMessages.length];
+  container.prepend(div);
+  if (container.children.length > 4) container.removeChild(container.lastChild);
+  feedIdx++;
+}
+
+/* ===== PARTICLES ===== */
+function spawnParticle() {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.textContent = PARTICLES[Math.floor(Math.random() * PARTICLES.length)];
+  p.style.left = Math.random() * 90 + 5 + '%';
+  p.style.animationDuration = (8 + Math.random() * 8) + 's';
+  p.style.animationDelay = Math.random() * 2 + 's';
+  p.style.fontSize = (9 + Math.random() * 4) + 'px';
+  document.body.appendChild(p);
+  setTimeout(() => p.remove(), 18000);
+}
+
+/* ===== DRIFT TAGS ===== */
+function createDriftTags() {
+  DRIFT_TAGS.forEach((tag, i) => {
+    const el = document.createElement('div');
+    el.className = 'drift-tag';
+    el.textContent = tag;
+    const side = i % 4;
+    if (side === 0) { el.style.left = '10px'; el.style.top = (15 + i * 10) + '%'; }
+    else if (side === 1) { el.style.right = '10px'; el.style.top = (20 + i * 8) + '%'; }
+    else if (side === 2) { el.style.left = (10 + i * 8) + '%'; el.style.top = '10px'; }
+    else { el.style.right = (5 + i * 6) + '%'; el.style.bottom = '80px'; }
+    el.style.animationDelay = (i * 1.5) + 's';
+    el.style.animationDuration = (15 + Math.random() * 10) + 's';
+    document.body.appendChild(el);
+  });
+}
+
+/* ===== CURSOR TRAIL ===== */
+const trailDots = [];
+for (let i = 0; i < 12; i++) {
+  const dot = document.createElement('div');
+  dot.className = 'cursor-dot';
+  dot.style.opacity = '0';
+  document.body.appendChild(dot);
+  trailDots.push({ el: dot, x: 0, y: 0 });
+}
+let mouseX = 0, mouseY = 0;
+document.addEventListener('mousemove', e => { mouseX = e.clientX; mouseY = e.clientY; });
+function animateTrail() {
+  let px = mouseX, py = mouseY;
+  trailDots.forEach((dot, i) => {
+    dot.x += (px - dot.x) * (0.35 - i * 0.02);
+    dot.y += (py - dot.y) * (0.35 - i * 0.02);
+    dot.el.style.left = dot.x + 'px';
+    dot.el.style.top = dot.y + 'px';
+    dot.el.style.opacity = (1 - i / trailDots.length) * 0.6;
+    dot.el.style.width = dot.el.style.height = (8 - i * 0.5) + 'px';
+    px = dot.x; py = dot.y;
+  });
+  requestAnimationFrame(animateTrail);
+}
+animateTrail();
+
+/* ===== SEARCH ===== */
+document.getElementById('searchInput').addEventListener('input', e => renderCases(e.target.value));
+
+/* ===== EVENTS ===== */
+document.getElementById('modalOverlay').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+/* ===== INIT ===== */
+renderCases();
+renderTools();
+animateCounters();
+createDriftTags();
+setInterval(spawnParticle, 2000);
+spawnParticle();
+setInterval(addFeedItem, 3500);
+addFeedItem();
+</script>
+</body>
+</html>
